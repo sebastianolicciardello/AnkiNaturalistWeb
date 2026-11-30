@@ -7,3 +7,4 @@ public/sql-wasm.wasm
 .env.production
 .DS_Store
 npm-debug.log*
+.vercel
