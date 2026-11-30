@@ -151,7 +151,7 @@ function initApp(): void {
   });
 
   exampleButton.addEventListener('click', () => {
-    usernameInput.value = 'kueda';
+    usernameInput.value = 's_licciardello';
     void handleSearch();
   });
 
@@ -196,6 +196,9 @@ function initApp(): void {
   const initialUser = params.get('user') ?? params.get('username');
   if (initialUser) {
     usernameInput.value = initialUser;
+    void handleSearch({ scroll: true });
+  } else if (import.meta.env.DEV) {
+    usernameInput.value = 's_licciardello';
     void handleSearch({ scroll: true });
   }
 

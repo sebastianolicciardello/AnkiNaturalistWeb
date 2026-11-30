@@ -141,6 +141,41 @@ h3 {
   transform: translateY(0);
 }
 
+/* ---------- Experimental banner ---------- */
+
+.experimental-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #b33a1f;
+  color: #fffdf7;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  border-bottom: 2px solid #8a2a12;
+  box-shadow: 0 2px 12px rgba(179, 58, 31, 0.25);
+}
+
+.experimental-banner strong {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.experimental-banner a {
+  color: #fffdf7;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.experimental-banner a:hover {
+  color: #ffe9dc;
+}
+
 /* ---------- Header ---------- */
 
 .site-header {
