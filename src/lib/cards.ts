@@ -5,6 +5,7 @@ import {
   buildDescription,
   buildIdentifications,
   buildObservationUrl,
+  buildSpeciesDescription,
   buildPhotoCredit,
   buildTaxonomy,
   escapeHtml,
@@ -48,6 +49,7 @@ export const ANSWER_FORMAT = `
   {{#CommunityTaxon}}<div class="anw-community">Consenso community: <i>{{CommunityTaxon}}</i></div>{{/CommunityTaxon}}
   {{#Identifications}}<div class="anw-ids">{{Identifications}}</div>{{/Identifications}}
   {{#Description}}<div class="anw-desc"><strong>Descrizione originale</strong>{{Description}}</div>{{/Description}}
+  {{#SpeciesDescription}}<div class="anw-desc anw-species-desc"><strong>Descrizione specie</strong>{{SpeciesDescription}}</div>{{/SpeciesDescription}}
   {{#PersonalNotes}}<div class="anw-notes"><strong>Le tue note</strong>{{PersonalNotes}}</div>{{/PersonalNotes}}
 
   <div class="anw-footer"><a href="{{ObservationURL}}">Apri su iNaturalist · #{{ObservationID}}</a></div>
@@ -382,6 +384,7 @@ export function buildNoteFields(
     ObservationDate: escapeHtml(formatObservationDate(observation)),
     Location: escapeHtml(formatLocation(observation)),
     Description: buildDescription(observation, options),
+    SpeciesDescription: buildSpeciesDescription(observation, taxa),
     CommunityTaxon: escapeHtml(buildCommunityTaxon(observation, taxa)),
     IdentificationStatus: escapeHtml(identificationStatus(observation)),
     QualityGrade: escapeHtml(qualityLabel(observation.quality_grade)),

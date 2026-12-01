@@ -212,6 +212,7 @@ export interface TaxonInfo {
   rank: string | null;
   rankLevel: number | null;
   preferredCommonName: string | null;
+  wikipediaSummary?: string | null;
 }
 
 const MAJOR_RANKS = new Set([
@@ -272,6 +273,21 @@ export function buildDescription(
   if (!options.includeDescriptions) return '';
   const description = observation.description?.trim();
   return description ? escapeHtml(description) : '';
+}
+
+export function buildSpeciesDescription(
+  observation: INatObservation,
+  taxa: ReadonlyMap<number, TaxonInfo>
+): string {
+  const taxonId = observation.taxon?.id;
+  let description = '';
+  if (taxonId != null) {
+    description = taxa.get(taxonId)?.wikipediaSummary?.trim() || '';
+  }
+  if (!description) {
+    description = observation.taxon?.wikipedia_summary?.trim() || '';
+  }
+  return description;
 }
 
 export function buildObservationUrl(observation: INatObservation): string {

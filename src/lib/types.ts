@@ -31,6 +31,7 @@ export interface INatPhoto {
 export interface INatTaxon {
   id: number;
   name: string;
+  wikipedia_summary?: string | null;
   rank?: string | null;
   rank_level?: number | null;
   preferred_common_name?: string | null;
@@ -141,6 +142,7 @@ export const FIELD_NAMES = [
   'Disagreements',
   'ObservationURL',
   'PersonalNotes',
+  'SpeciesDescription',
   'PhotoCredit',
   'QualityClass',
 ] as const;

@@ -341,5 +341,34 @@ function taxonInfoFromApi(taxon: INatTaxon): TaxonInfo {
     rank: taxon.rank ?? null,
     rankLevel: taxon.rank_level ?? null,
     preferredCommonName: taxon.preferred_common_name ?? null,
+    wikipediaSummary: taxon.wikipedia_summary ?? null,
   };
+}
+
+export async function fetchWikipediaSummary(
+  title: string,
+  lang: string,
+  signal?: AbortSignal
+): Promise<string> {
+  const safeLang = (lang || 'en').slice(0, 2).toLowerCase();
+  const supported = ['it', 'en', 'es', 'fr', 'de', 'pt'];
+  const language = supported.includes(safeLang) ? safeLang : 'en';
+
+  const normalized = title.trim().replace(/\s+/g, '_');
+  if (!normalized) return '';
+
+  try {
+    const response = await fetch(
+      `https://${language}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(normalized)}`,
+      {
+        signal,
+        headers: { Accept: 'application/json' },
+      }
+    );
+    if (!response.ok) return '';
+    const data = (await response.json()) as { extract?: string | null; description?: string | null };
+    return (data.extract || data.description || '').trim();
+  } catch {
+    return '';
+  }
 }

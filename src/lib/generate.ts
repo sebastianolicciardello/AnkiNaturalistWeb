@@ -11,12 +11,13 @@ import {
 import {
   buildObservationUrl,
   collectTaxonIds,
+  escapeHtml,
   photoFilename,
   photoVariantUrl,
   qualityClass,
 } from './format';
 import type { TaxonInfo } from './format';
-import { fetchTaxaInfo } from './inat';
+import { fetchTaxaInfo, fetchWikipediaSummary } from './inat';
 
 export type GeneratePhase = 'prepare' | 'taxonomy' | 'photos' | 'notes' | 'zip';
 
@@ -128,6 +129,51 @@ export async function generateApkg(params: GenerateParams): Promise<GenerateResu
     } catch (error) {
       if (isAbort(error)) throw error;
       console.warn('Tassonomia non disponibile, proseguo senza.', error);
+    }
+
+    // Arricchimento descrizioni specie: fallback Wikipedia per i taxa senza
+    // wikipedia_summary da iNaturalist (specchio del comportamento Android).
+    try {
+      const needsFallback = new Map<number, string>();
+      for (const observation of observations) {
+        const taxonId = observation.taxon?.id;
+        if (taxonId == null) continue;
+        const info = taxa.get(taxonId);
+        if (!info) continue;
+        if ((info.wikipediaSummary ?? '').trim()) continue;
+        const name = observation.taxon?.name?.trim();
+        if (name && name !== 'Sconosciuto') needsFallback.set(taxonId, name);
+      }
+
+      const candidateNames = [...new Set(needsFallback.values())];
+      if (candidateNames.length > 0) {
+        const wikiLang = (options.locale || 'en').slice(0, 2).toLowerCase();
+        const supported = ['it', 'en', 'es', 'fr', 'de', 'pt'];
+        const lang = supported.includes(wikiLang) ? wikiLang : 'en';
+
+        const wikiDescriptions = new Map<string, string>();
+        await runPool(
+          candidateNames,
+          4,
+          async (name) => {
+            const text = await fetchWikipediaSummary(name, lang, signal);
+            wikiDescriptions.set(name, text);
+          },
+          signal
+        );
+
+        for (const [taxonId, name] of needsFallback) {
+          const info = taxa.get(taxonId);
+          if (!info) continue;
+          const text = (wikiDescriptions.get(name) ?? '').trim();
+          if (text) {
+            info.wikipediaSummary = escapeHtml(text);
+          }
+        }
+      }
+    } catch (error) {
+      if (isAbort(error)) throw error;
+      console.warn('Descrizioni specie non disponibili, proseguo senza.', error);
     }
 
     const order = new Map(observations.map((observation, index) => [observation.id, index]));
