@@ -267,8 +267,12 @@ export async function generateApkg(params: GenerateParams): Promise<GenerateResu
       message: 'Compressione del mazzo…',
     });
 
-    const blob = await apkg.save({ type: 'blob' });
+    const rawBlob = await apkg.save({ type: 'blob' });
     if (signal.aborted) throw abortError();
+
+    // Forza un MIME neutro: il blob prodotto da JSZip è `application/zip`,
+    // che su alcuni browser/OS fa salvare il file con estensione .zip.
+    const blob = new Blob([rawBlob], { type: 'application/octet-stream' });
 
     return {
       blob,
